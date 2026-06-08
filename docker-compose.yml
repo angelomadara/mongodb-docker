@@ -1,0 +1,26 @@
+services:
+  mongodb:
+    build: .
+    container_name: mongodb-replica
+    hostname: mongodb-replica
+    ports:
+      - "27017:27017"
+    command: ["--replSet", "rs0", "--keyFile", "/data/keyfile"]
+    environment:
+      MONGO_REPLICA_SET_NAME: rs0
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: password
+    volumes:
+      - mongodb-data:/data/db
+    healthcheck:
+      test: |
+        mongosh --quiet --username=admin --password=password --authenticationDatabase=admin --eval '
+          db.runCommand({ ping: 1 })
+        '
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+
+volumes:
+  mongodb-data:
